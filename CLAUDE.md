@@ -2,79 +2,57 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Status
+
+Branch `godot-conversion`: the game is ported from MonoGame to **Godot 4.8 (.NET / C#)** and MonoGame is gone. The original MonoGame source is in git history (before the port commit) if a behavior needs checking.
+
+## Rules
+
+- **C# only.** No GDScript (`.gd`) files.
+- The Godot project lives at the **repo root**: scenes in `res://Scenes`, scripts in `res://Scripts`. Keep subfolders to a minimum.
+- Keep the game's architecture (layers, ECS, design patterns below).
+- Commits, pushes, issues and PRs go out under the user's name only, with no Claude attribution lines.
+
 ## Build & Run
 
-**Build:** `dotnet build` (from `BulletHellGame/`)
-**Run:** `dotnet run` (from `BulletHellGame/`)
-**Clean:** `dotnet clean`
-**Restore:** `dotnet restore`
+From the repo root:
 
-**Platform:** Targets net8.0 with MonoGame 3.8. Output type: `WinExe` (Windows executable). Debug/Release via `dotnet build -c Debug|Release`.
+- **Build C#:** `dotnet build TouhouFangame.csproj`
+- **Open editor:** `godot-mono --editor --path .`
+- **Run game:** `godot-mono --path .`
+- **Headless import check:** `godot-mono --headless --editor --quit-after 60 --path .`
+- **Tests:** `godot-mono --headless --path . --fixed-fps 60 res://Scenes/GameTests.tscn` (exit code 0 = pass)
+- **Tests with screenshots:** add `-- --screenshots=DIR` and drop `--headless`. Godot skips rendering while its window is minimized (e.g. screen locked); then run it inside `kwin_wayland --virtual --xwayland --width 640 --height 480 <script>` with `--display-driver x11`.
 
-## Test Suite
+Project files: `project.godot` (main scene `res://Scenes/Main.tscn`, 640×480 viewport, stretch mode `viewport`, nearest filtering), `TouhouFangame.csproj` (`Godot.NET.Sdk/4.8.0`, `net10.0`, Newtonsoft.Json), `TouhouFangame.sln`.
 
-**Unit tests:** `dotnet test` (from `BulletHellGame/`)
-**Single test:** `dotnet test --filter "FullyQualifiedName~TestName"`
-**Test discovery:** Main project + `TestECS` subdirectory.
+`Scripts/GameTests.cs` subclasses `Main`, plays the real game with simulated key presses (all three heroines, pause, settings, key/shader config, retry/win screens, every shader), checks that all data and sprites load, and fails on any exception or engine error.
 
-## Data-Driven Development
+## Layout
 
-JSON definitions power most game content. All Data-Access layer loaders live in `BulletHellGame/Logic/DataAccess/`:
+- `Scenes/Main.tscn` + `Scripts/Main.cs` — entry node (was `Game1`): loads fonts, sprite sheets, shaders and sounds, then runs `SceneManager.Update`/`Draw` each frame. Game scenes are code-driven `IScene` classes, not `.tscn` files.
+- `Scripts/Canvas.cs` — `Canvas` (the SpriteBatch replacement: immediate-mode drawing on a `CanvasItem` from `_Draw`), `GameFont`, `SpriteFlip`, and `Rect2I`/`Texture2D` extension members (`X`, `Width`, `Bottom`, `Bounds`, …). Tints use premultiplied alpha (`Colors.White * 0.5f`); `Canvas.Straight` converts.
+- `Scripts/DataAccess/` — JSON loaders (read `res://Data/...` through `Godot.FileAccess`) and DTOs.
+- `Scripts/Logic/` — ECS (`Components/`, `Systems/LogicSystems/`, `Systems/RenderingSystems/`, `Entities/`), `Builders/`, `Commands/`, `Controllers/`, `Managers/`, `Strategies/`, `Utilities/` (`EntityDataGenerator`, particles, transitions). `Utilities/Usings.cs` holds the global usings (System, Godot, BulletHellGame).
+- `Scripts/Presentation/` — `Scenes/` (`MainMenuScene`, `CharacterSelectScene`, `TestLMScene` = the playable level, `PausedScene`, `SettingsScene`, `WinScene`, …) and `UI/`.
+- `Scripts/BulletHell.ECS/` — separate struct-style ECS experiment (`World`, `Archetype`, …), not used by the game.
+- `Data/` — game content JSON (characters, shots, shot types, bombs, enemies, levels/waves, movement and bullet patterns, sprite sheet rects).
+- `Content/` — `SpriteSheets/` (+ rects in `Data/SpriteSheets/*.json`), `Sprites/`, `Music/`, `Sounds/`, `Fonts/`, `Shaders/*.gdshader` (CRT, Glitch, MagicAura post-process shaders, shown on a full-screen `ColorRect` when enabled). Commit `.import` files.
 
-- **Character data:** `Data/Characters/*.json` (Reimu, Marisa, Sakuya) — `CharacterDataLoader`
-- **Enemy data:** `Data/Enemies/EnemyData.json` — `EnemyDataLoader`
-- **Bullet patterns:** `Data/BulletPatterns/BulletPatterns.json`, `Data/Levels/bulletPatterns.json` — `BulletPatternLoader`
-- **Level data:** `Data/Levels/levels.json`, `waves.json`, `weapons.json`, `loots.json` — `LevelDataLoader`, `LevelWaveLoader`
-- **Shot types:** `Data/ShotTypes/*.json` — `ShotTypeLoader`
-- **Movement patterns:** `Data/MovementPatterns/MovementPatterns.json` — `MovementPatternLoader`
-- **Sprite sheet definitions:** `Data/SpriteSheets/*.json` — `TextureManager` (Flyweight: intrinsic state = texture; extrinsic state = `SpriteComponent` position/scale)
-- **Shot data:** `Data/Shots/*.json` — `ShotDataLoader`
+Engine mapping from the MonoGame original: `GameTime` → `double delta`; `Rectangle` → `Rect2I`; `SpriteBatch` → `Canvas`; `SpriteFont` → `GameFont`; `Keys` → `Key` (polled by `InputManager`); `Song`/`SoundEffect` → `AudioStreamPlayer` nodes under `Main`; `Effect` → `ShaderMaterial`; keybindings saved to `user://keybindings.json`.
 
-**DTOs** (Data Transfer Objects) reside in `BulletHellGame/BulletHell.ECS/`: `BombData`, `BossData`, `BulletData`, `CharacterData`, `CollectibleData`, `EnemySpawnData`, `GruntData`, `LevelData`, `MovementData`, `PowerLevelData`, `ShootingPatternData`, `ShotData`, `ShotTypeData`, `SpawnerData`, `SpriteData`, `WaveData`, `WeaponData`.
+**Design patterns to keep:** Builder (entity construction), Singleton (`InputManager`, `TextureManager`, …), Observer (UI updates), State (scenes + `SceneManager`), Facade (`EntityDataGenerator`), Flyweight (`TextureManager` textures vs. per-sprite state), Strategy (`ICollisionStrategy`).
 
-## Architecture Overview
+## Known content gaps (from the original game)
 
-**Multi-layered + ECS:**
+- Only Reimu's shots are defined in `Data/Shots`; Marisa's and Sakuya's shot files contain only a description, so their loaders log "PowerLevels" errors and those characters come from `EntityDataGenerator` instead.
+- Some enemies have no movement pattern ("Movement pattern '' not found").
 
-1. **Presentation Layer** (`Presentation/`) — Scenes, UI, rendering. Each Scene has `Draw()`.
-2. **Logic Layer** (`Logic/`) — ECS architecture. Entities = entities composed of Components. Systems manipulate entities based on component combinations.
-3. **Data-Access Layer** (`Logic/DataAccess/`) — JSON → DTO conversion. 14+ loader classes using shared `JsonUtility`.
-4. **Data Layer** (`Data/`) — Raw JSON definitions.
+## Assets
 
-**Key Design Patterns (from README):**
-
-- **Builder** — `EntityBuilder`, `PlayerBuilder`, `EnemyBuilder`, etc. for step-by-step entity construction.
-- **Singleton** — `InputManager`, `TextureManager` (ensures one global instance).
-- **Observer** — UI elements update in response to internal changes/events.
-- **State** — Scenes represent "states"; `SceneManager` acts as context managing scene transitions.
-- **Facade** — `EntityDataGenerator` provides a simplified interface to multiple generator classes.
-- **Flyweight** — `TextureManager` stores/reuses textures (intrinsic state); `SpriteComponent` carries extrinsic state (position, scale).
-- **Strategy** — `ICollisionStrategy` for type-specific collision responses (bullets, enemies, player).
-
-**ECS design note:** Current implementation uses an `Entity` class with Component classes. For a more performant traditional ECS, components would be structs and Entity would be an integer ID. The `EntityManager` currently has too many responsibilities (could be split into: World/Archetype, EntityManager, SystemManager).
-
-## Commonly Used Paths
-
-- `BulletHellGame/Logic/Components/` — all component definitions (Health, Position, Velocity, Shooting, etc.)
-- `BulletHellGame/Logic/Builders/` — `EntityBuilder`, `PlayerBuilder`, `EnemyBuilder`, `SpawnerBuilder`, `BulletBuilder`, `CollectibleBuilder`, `BossBuilder`
-- `BulletHellGame/Logic/Commands/` — command pattern: `CommandManager`, `ICommand`, `MovementCommand`, `ShootCommand`, `SpawnBulletCommand`
-- `BulletHellGame/Logic/DataAccess/` — JSON loaders (`JsonUtility`, `BulletDataLoader`, `BulletPatternLoader`, `CharacterDataLoader`, `EnemyDataLoader`, `LevelDataLoader`, `LevelWaveLoader`, `LootTableLoader`, `MovementPatternLoader`, `ShotDataLoader`, `ShotTypeLoader`, `WeaponDataLoader`)
-- `BulletHellGame/Data/` — JSON definition files (characters, enemies, bullet patterns, levels, shot types, movement patterns, sprite sheets, shots)
-- `BulletHellGame/Content/` — MonoGame content pipeline input (spritesheets, fonts, music .mp3s)
-- `BulletHellGame/BulletHell.ECS/` — ECS core: `World.cs`, `QueryDescription.cs`, `Archetype.cs`, `ComponentRegistry.cs`, `ComponentStorage.cs`, `Entity.cs`
-
-## Build Pipeline
-
-MonoGame Content Builder (`MonoGame.Content.Builder.Task` v3.8.2.1105) processes `.mgcb` project file. Content files (*.spritefont, *.wav, *.png) are compiled into the game at build time via `dotnet build`. Content.mgcb references all embedded resources.
-
-## Project History (from README)
-
-**What went well:** Scenes as state pattern, BGM/SFX managers, textures on spritesheets, reusable UI components, Builder classes, Strategy pattern for collision types.
-
-**What could improve:** ECS design (move to struct-based components + integer Entity IDs), animation system, collision detection for more bullets on screen.
+WAV files must not contain data past their declared RIFF size: Godot 4.8's WAV importer misreads it, floods errors and crashes the editor. The Touhou SE `.wav` files were truncated to their RIFF size for this reason.
 
 ## Credits
 
 - **Developers:** Ross Kugler, Huy Ky, Dylan Gyori, Linh Nguyen, Toufic Majdalani, Ben Bordon
-- **Engine:** MonoGame 3.8
 - **Inspiration:** ZUN / Touhou Project

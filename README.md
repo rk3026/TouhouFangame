@@ -137,4 +137,4 @@ What did not go well:
 
 ## Credits & Attribution
 - **Assets & Inspiration:** ZUN, creator of the Touhou Project.  
-- **Engine:** Built using **MonoGame** in **C#**.  
+- **Engine:** Built using **Godot 4.8 (.NET)** in **C#** (originally MonoGame).  

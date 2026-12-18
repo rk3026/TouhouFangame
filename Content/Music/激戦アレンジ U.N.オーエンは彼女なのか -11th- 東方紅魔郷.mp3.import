@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dp153etf0ux17"
+path="res://.godot/imported/激戦アレンジ U.N.オーエンは彼女なのか -11th- 東方紅魔郷.mp3-52b9c796cfd24ffe9852335f4bb5aa19.mp3str"
+
+[deps]
+
+source_file="res://Content/Music/激戦アレンジ U.N.オーエンは彼女なのか -11th- 東方紅魔郷.mp3"
+dest_files=["res://.godot/imported/激戦アレンジ U.N.オーエンは彼女なのか -11th- 東方紅魔郷.mp3-52b9c796cfd24ffe9852335f4bb5aa19.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

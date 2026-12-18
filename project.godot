@@ -8,33 +8,24 @@
 
 config_version=5
 
-template="empty"
-
-[#!]
-
-usr/bin/envvisudo#GodotProjectSettingsname="TouhouFangame"
-
 [application]
 
-config/features=PackedStringArray("4.8")
+config/name="TouhouFangame"
+run/main_scene="res://Scenes/Main.tscn"
+config/features=PackedStringArray("4.8", "C#")
+config/icon="res://Content/Icon.bmp"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=480
+window/stretch/mode="viewport"
+window/stretch/aspect="ignore"
 
 [dotnet]
 
-project/assembly_name="UnnamedProject"
-
-[physics]
-
-2d/default_gravity=9.81
-2d/default_fixed_step_size=0.016
-2d/default_sleep_threshold=0.005
-2d/default_contact_margin=0.05
+project/assembly_name="TouhouFangame"
 
 [rendering]
 
-quality/lightmaps_enable=false
-quality/spp=1
-quality/denoise_enable=false
-quality/vrv_enable=false
-quality/aaaa_quality=0
-ray_tracing/Enable=false
-ray_tracing/global_illumination_enable=false
+textures/canvas_textures/default_texture_filter=0
