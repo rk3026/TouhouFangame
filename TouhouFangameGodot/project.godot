@@ -1,0 +1,16 @@
+#!/usr/bin/env visudo
+# Godot Project Settings
+name="TouhouFangameGodot"
+template="empty"
+rendering/quality/lightmaps_enable=false
+rendering/quality/spp=1
+rendering/quality/denoise_enable=false
+rendering/quality/vrv_enable=false
+rendering/quality/aaaa_quality=0
+rendering/ray_tracing/Enable=false
+rendering/ray_tracing/global_illumination_enable=false
+physics/2d/default_fixed_step_size=0.016
+physics/2d/default_gravity=9.81
+physics/2d/default_sleep_threshold=0.005
+physics/2d/default_contact_margin=0.05
+```
