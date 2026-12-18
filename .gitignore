@@ -1180,3 +1180,6 @@ winecfg.log
 **/.update-timestamp
 **/.mgstats
 
+*.uid
+*.uid
+*.uid

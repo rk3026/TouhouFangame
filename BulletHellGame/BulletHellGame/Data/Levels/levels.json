@@ -1,0 +1,86 @@
+{
+    "1": {
+        "levelName": "Bosses",
+        "background": "forest.png",
+        "music": "adventure_theme.mp3",
+        "waveIds": [
+            "grunt",
+            "grunt",
+            "grunt",
+            "Boss1"
+        ]
+    },
+
+    "2": {
+        "levelName": "Forest Edge",
+        "background": "forest.png",
+        "music": "adventure_theme.mp3",
+      "waveIds": [
+            "grunt",
+            "grunt",
+            "subBoss",
+            "grunt",
+            "grunt",
+            "Boss1"
+      ]
+    },
+
+    "3": {
+        "levelName": "Forest Edge 2",
+        "background": "forest.png",
+        "music": "adventure_theme.mp3",
+        "waveIds": [
+            "grunt",
+            "grunt",
+            "subBoss",
+            "grunt",
+            "grunt",
+            "Boss2"
+
+      ]
+    },
+
+    "4": {
+        "levelName": "Cavern Depths",
+        "background": "cave.png",
+        "music": "dark_echoes.mp3",
+        "waveIds": [
+            "wave_rush",
+            "wave_mixedGrunt",
+            "wave_armoredWave",
+            "wave_sniperSquad",
+            "wave_goblinKing",
+            "Boss3"
+        ]
+    },
+
+    "5": {
+        "levelName": "Icy Peak",
+        "background": "ice.png",
+        "music": "ice_theme.mp3",
+        "waveIds": [
+          "wave_mixedGrunt",
+          "wave_fastWave",
+          "wave_sniperWave",
+          "wave_mixedGrunt",
+          "wave_iceQueen",
+          "Boss4"
+      ]
+    },
+
+    "6": {
+        "levelName": "Fortress Summit",
+        "background": "clouds.png",
+        "music": "sky_guardians_theme.mp3",
+        "waveIds": [
+            "wave_rush",
+            "wave_fastWave",
+            "wave_armoredWave",
+            "subBoss",
+            "wave_sniperWave",
+            "wave_mixedGrunt",
+            "wave_megaBoss",
+            "wave_lettyFinal"
+      ]
+    }
+}
