@@ -1,48 +1,23 @@
-class_name MainMenuScene
+# MainMenu.gd - Godot MenuScript
+# Converted from MonoGame MainMenuScene
+
 extends Control
 
-# Main Menu Scene - Godot Conversion
-# Original: MonoGame MainMenuScene
-# Converts XNA GraphicsDevice, SpriteBatch, ContentManager to Godot CanvasItemServer, Control, Resources
+# Menu state
+var selected_index := 0
+var menu_options := ["Start Game", "Settings", "Exit"]
 
-# Scene constants
-enum MenuOption { START_GAME, SETTINGS, EXIT }
-
-# Node references
-export var title_font: NodePath = "TitleLabel/font"
-export var background_texture: NodePath = "Background/TextureRect/texture"
-var menu_options: Array = []
-var selected_index: int = 0
-
-# Game systems (Godot equivalents)
-var font_resource := null
-var bgm_player := null
+# References
+@onready var font := $Label/font
+@onready var title := $TitleLabel
 
 func _ready():
-    # Initialize font
-    font_resource = ResourceLoader.load("res://Fonts/DFPPOPCorn-W12.font")
+    # Setup font
+    if font:
+        font.custom_fonts = [load("res://Fonts/DFPPOPCorn-W12.font")]
 
-    # Setup UI
-    var title = $TitleLabel
-    title.font = font_resource
-    title.content = "Touhou Fangame"
-
-    # Load background
-    var bg = $Background/TextureRect
-    bg.texture = ResourceLoader.load("res://Data/SpriteSheets/MenuAndOtherScreens.json")  # Would load actual texture
-
-    # Setup menu options
-    menu_options = [
-        {"text": "Start Game", "scene": "res://Scenes/CharacterSelect.tscn"},
-        {"text": "Settings", "scene": "res://Scenes/Settings.tscn"},
-        {"text": "Exit", "action": "quit"}
-    ]
-
-    # Play BGM equivalent
-    # bgm_player = AudioStreamPlayer2D("BackgroundMusic")
-    # add_child(bgm_player)
-    # bgm_player.stream = ResourceLoader.load("res://Content/Music/01. Ghostly Dream ~ Snow or Cherry Petal.ogg")
-    # bgm_player.play()
+    # Update selection
+    update_selection()
 
 func _unhandled_input(event):
     match event:
@@ -53,16 +28,16 @@ func _unhandled_input(event):
             selected_index = (selected_index + 1) % menu_options.size()
             update_selection()
         InputEventKey(event.pressed, KEY_ENTER):
-            var option = menu_options[selected_index]
-            match option:
-                {"scene": var s}: get_tree().change_scene_to_packed(s)
-                {"action": var a}: get_tree().a()
-                null: pass
+            match selected_index:
+                0: get_tree().change_scene_to_packed("res://Scenes/CharacterSelect.tscn")
+                1: get_tree().change_scene_to_packed("res://Scenes/Settings.tscn")
+                2: get_tree().quit()
 
 func update_selection():
-    for i, opt in menu_options.indexed():
-        var btn = get_node("/Menu/" + str(i))
+    # Highlight selected option
+    for i in range(menu_options.size()):
+        var label = get_node("/Menu/Option" + itos(i))
         if i == selected_index:
-            btn.add_theme_color_override("font_color", Color.YELLOW)
+            label.add_theme_color_override("font_color", Color.YELLOW)
         else:
-            btn.remove_theme_color_override("font_color")
+            label.remove_theme_color_override("font_color")
