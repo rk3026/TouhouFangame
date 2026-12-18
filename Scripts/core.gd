@@ -1,4 +1,4 @@
-# TouhouFangameGodot - Core GDScript Conversion
+ - Core GDScript Conversion
 # Starting with: MainGame scene (was MonoGame Game1.cs)
 
 # Export constants from original MonoGame

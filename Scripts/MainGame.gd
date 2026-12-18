@@ -1,4 +1,4 @@
-# TouhouFangameGodot - MainGame.gd
+ - MainGame.gd
 # Converted from MonoGame Game1.cs
 # Core gameplay scene: replaces Game1 class
 

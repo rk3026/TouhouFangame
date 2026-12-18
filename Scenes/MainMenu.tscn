@@ -12,7 +12,7 @@ var title_label := null
 var menu_container := null
 
 func _ready():
-    font = get_node("/root/TouhouFangameGodot/Control/Font")
+    font = get_node("/root/Control/Font")
     title_label = $TitleLabel
     menu_container = $MenuContainer
 
